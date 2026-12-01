@@ -43,6 +43,14 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}
 .side .contact dd{justify-content:flex-end}
 .side .links{justify-content:flex-end}
 .hero h1{font-size:clamp(38px,10cqi,76px);line-height:.95;letter-spacing:-.01em}
+/* photo with a hover note */
+.pwrap{position:relative;display:inline-block;border-radius:50%;outline:none;line-height:0}
+.pwrap[hidden]{display:none}
+.pwrap:focus-visible{box-shadow:0 0 0 2px var(--cyan)}
+.phototip{position:absolute;z-index:30;top:calc(100% + 10px);right:0;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:#07122a;border:1px solid var(--cyan);color:#fff;font:500 14px/1.2 "Instrument Sans",system-ui,sans-serif;white-space:nowrap;box-shadow:0 0 22px rgba(0,212,255,.35);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .15s,transform .15s}
+.phototip svg{width:18px;height:18px;flex:none;color:var(--cyan)}
+.pwrap:hover .phototip,.pwrap:focus-visible .phototip,.pwrap:focus .phototip{opacity:1;transform:none}
+@media (max-width:640px){.side .pwrap .phototip{right:auto;left:0}}
 #photo,#rphoto{flex:none;width:clamp(68px,7vw,92px);height:clamp(68px,7vw,92px);border-radius:50%;object-fit:cover;box-shadow:0 2px 12px rgba(0,0,0,.14)}
 .hero .role{font:600 clamp(20px,2.1vw,27px)/1.15 "Sofia Sans Condensed",sans-serif;color:var(--ver-ink);margin:4px 0 0}
 .hero .role span{white-space:nowrap}.hero .role span:not(:last-child)::after{content:"·";margin:0 .2em 0 .45em;color:var(--mute)}
@@ -245,7 +253,7 @@ dialog#contactdlg::backdrop{background:rgba(2,4,10,.72);backdrop-filter:blur(3px
 @media (max-width:600px){.foot .wrap{grid-template-columns:1fr;justify-items:center;text-align:center}.foot .totop{justify-self:center}}
 .small{font-size:13px;color:var(--mute)}
 
-@media (max-width:640px){.herotop{grid-template-columns:minmax(0,1fr)}.side{justify-items:start;text-align:left;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px}.side #photo,.side #rphoto{grid-row:span 2}.side .contact{justify-content:start}.side .contact dt{text-align:left}.side .contact dd{justify-content:flex-start}.side .links{justify-content:flex-start;grid-column:1/-1}}
+@media (max-width:640px){.herotop{grid-template-columns:minmax(0,1fr)}.side{justify-items:start;text-align:left;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px}.side .pwrap{grid-row:span 2}.side .contact{justify-content:start}.side .contact dt{text-align:left}.side .contact dd{justify-content:flex-start}.side .links{justify-content:flex-start;grid-column:1/-1}}
 @media (max-width:900px){.story{grid-template-columns:minmax(0,1fr)}.steps{flex-direction:row;flex-wrap:wrap;overflow:visible;gap:6px}.steps button{flex:none;width:auto;border-color:var(--line)}.phead{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.cert{grid-template-columns:minmax(0,1fr)}}
 
@@ -276,7 +284,7 @@ dialog#contactdlg::backdrop{background:rgba(2,4,10,.72);backdrop-filter:blur(3px
 .rhead h1{font-size:clamp(40px,6vw,72px)}
 /* compact contact block: photo beside the details, button underneath */
 .rhead .side{grid-template-columns:auto auto;align-items:center;column-gap:18px;row-gap:10px}
-.rhead .side #rphoto{grid-column:2;grid-row:1 / span 2}
+.rhead .side .pwrap{grid-column:2;grid-row:1 / span 2}
 .rhead .side .contact{grid-column:1;grid-row:1}
 .rhead .side .links{grid-column:1;grid-row:2}
 .rbody{display:grid;gap:clamp(36px,5vw,56px)}

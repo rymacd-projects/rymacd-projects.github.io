@@ -20,7 +20,7 @@ const fail = (el, e, file) => { el.innerHTML = `<div class="msg">${esc(e.message
 /* ---------- profile ---------- */
 document.title = P.pageTitle || `${P.name || "Portfolio"} · Portfolio`;
 $("#name").textContent = P.name || "";
-if (P.photo) { const ph = $("#photo"); ph.src = safeUrl(P.photo); ph.alt = `Photo of ${P.name || ""}`; ph.hidden = false; }
+if (P.photo) { const ph = $("#photo"); ph.src = safeUrl(P.photo); ph.alt = `Photo of ${P.name || ""}`; ph.closest(".pwrap").hidden = false; }
 const roles = P.roles || (P.role ? [P.role] : []);
 $("#role").innerHTML = roles.map(r => `<span>${esc(r)}</span>`).join(" ");
 $("#intro").innerHTML = esc(P.intro || "").replace(/\*([^*]+)\*/g, "<em>$1</em>");
