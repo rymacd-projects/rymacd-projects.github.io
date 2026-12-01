@@ -22,11 +22,13 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}
 /* nav */
 .nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;padding:8px max(5vw,16px);max-width:none}
-.nav nav{display:flex;gap:2px;align-items:center}
+.nav nav{display:flex;gap:2px;align-items:center;padding:8px 10px;margin:-8px -10px}
 .nav nav a{flex:none;display:inline-flex;align-items:center;min-height:44px;text-decoration:none;padding:0 14px;border-radius:8px;font-weight:600;color:var(--mute);white-space:nowrap}
 .nav nav a.home{padding:0 12px;color:var(--ink)}
-.nav nav a:hover{color:var(--ink);background:var(--soft)}
+.nav nav a{transition:color .15s,background .15s,box-shadow .15s}
+.nav nav a:hover,.nav nav a:focus-visible{color:#fff;background:linear-gradient(135deg,rgba(0,212,255,.14),rgba(31,107,255,.18));box-shadow:inset 0 0 0 1px var(--cyan),0 0 16px rgba(0,212,255,.4),0 0 30px rgba(31,107,255,.25);outline:none}
 .nav nav a[aria-current=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--cyan)}
+.nav nav a[aria-current=true]:hover{box-shadow:inset 0 0 0 1px var(--cyan),inset 0 -3px 0 var(--cyan),0 0 16px rgba(0,212,255,.4),0 0 30px rgba(31,107,255,.25)}
 
 /* hero */
 .hero{border-bottom:1px solid var(--line)}
