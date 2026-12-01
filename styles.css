@@ -293,6 +293,7 @@ dialog#contactdlg::backdrop{background:rgba(2,4,10,.72);backdrop-filter:blur(3px
 .sub{font-size:18px;margin:0 0 12px}
 .edu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
 .edu div{padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.credref{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(0,212,255,.4)}.credref:hover{border-color:var(--cyan)}
 .edu h3{font-size:24px}.edu .when{color:var(--mute);font-size:15px;margin:4px 0 8px}.edu p{margin:0}
 @media print{.nav,.foot,.btn{display:none}}
 /* home sections step aside (but keep running, so music keeps playing) while the résumé is shown */
