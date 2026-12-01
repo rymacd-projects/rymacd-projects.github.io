@@ -76,7 +76,7 @@ if (sp) {
     <a href="#music" class="np-label"><span class="np-state">Playing</span><span class="np-sub">on Spotify</span></a>
     <button type="button" class="np-close" aria-label="Hide music control" title="Hide">×</button>`;
   document.body.append(fab);
-  let ctrl = null, paused = true, dismissed = false;
+  let ctrl = null, paused = true, dismissed = false, closedAt = 0;
   const setState = isPaused => {
     paused = isPaused; fab.classList.toggle("paused", isPaused);
     fab.querySelector(".np-state").textContent = isPaused ? "Paused" : "Playing";
@@ -84,13 +84,23 @@ if (sp) {
     if (!isPaused && !dismissed) fab.hidden = false;
   };
   fab.querySelector(".np-toggle").addEventListener("click", () => ctrl && ctrl.togglePlay());
-  fab.querySelector(".np-close").addEventListener("click", () => { if (ctrl && !paused) ctrl.pause(); fab.hidden = true; dismissed = true; });
+  /* ×: close the control and stop the music right away */
+  const stop = () => { if (!ctrl) return; try { ctrl.pause(); } catch {} };
+  fab.querySelector(".np-close").addEventListener("click", () => {
+    fab.hidden = true; dismissed = true; closedAt = Date.now();
+    stop(); setTimeout(() => { if (!paused) stop(); }, 350); setTimeout(() => { if (!paused && ctrl) ctrl.togglePlay(); }, 900);
+  });
   const fallback = () => { if (!ctrl) { const box = $("#spotify-embed"); if (box) box.outerHTML = plainIframe; } };
   window.onSpotifyIframeApiReady = api => {
     const el = $("#spotify-embed"); if (!el) return;
     api.createController(el, { uri: `spotify:${sp[1]}:${sp[2]}`, width: "100%", height: 352 }, c => {
       ctrl = c;
-      c.addListener("playback_update", e => { const d = e.data || {}; if (typeof d.isPaused === "boolean") { if (!d.isPaused) dismissed = false; setState(d.isPaused); } });
+      c.addListener("playback_update", e => {
+        const d = e.data || {}; if (typeof d.isPaused !== "boolean") return;
+        const justClosed = Date.now() - closedAt < 1500;
+        if (!d.isPaused && !justClosed) dismissed = false;   // a new play after closing brings the control back
+        setState(d.isPaused);
+      });
     });
   };
   const tag = document.createElement("script"); tag.src = "https://open.spotify.com/embed/iframe-api/v1"; tag.async = true; tag.onerror = fallback;
