@@ -199,7 +199,10 @@ figure{margin:0}figure img{max-width:100%;border-radius:12px;border:1px solid va
 .cert .desc{font-size:17px;margin:0;max-width:60em;align-self:center}
 .critwrap{grid-column:1/-1}
 .cert h3.crit{font-size:26px;margin-bottom:12px}
-.crits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.crits{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.crits section{flex:0 0 calc((100% - 24px) / 3)}
+@media (max-width:1000px){.crits section{flex-basis:calc((100% - 12px) / 2)}}
+@media (max-width:640px){.crits section{flex-basis:100%}}
 .crits section{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .crits h4{margin:0 0 6px;font-size:15px}
 .crits ul{margin:0;padding-left:16px;display:grid;gap:4px;font-size:14px;line-height:1.45}
