@@ -65,9 +65,38 @@ else $("#certification").hidden = true;
 /* ---------- music ---------- */
 const M = SITE.music || {};
 const sp = String(M.spotify || "").match(/^https:\/\/open\.spotify\.com\/(?:embed\/)?(artist|album|track|playlist|show|episode)\/([A-Za-z0-9]+)/);
-if (sp) $("#musicbox").innerHTML = `<div class="spot"><iframe title="Spotify player" src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+if (sp) {
+  const plainIframe = `<iframe title="Spotify player" src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  $("#musicbox").innerHTML = `<div class="spot"><div id="spotify-embed"></div>
   <p><a href="https://open.spotify.com/${sp[1]}/${sp[2]}">Open in Spotify ↗</a></p></div>`;
-else $("#music").hidden = true;
+  /* Floating Play/Pause button, shown once something starts playing */
+  const fab = document.createElement("div");
+  fab.className = "nowplaying"; fab.hidden = true;
+  fab.innerHTML = `<button type="button" class="np-toggle" aria-label="Pause music"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
+    <a href="#music" class="np-label"><span class="np-state">Playing</span><span class="np-sub">on Spotify</span></a>
+    <button type="button" class="np-close" aria-label="Hide music control" title="Hide">×</button>`;
+  document.body.append(fab);
+  let ctrl = null, paused = true, dismissed = false;
+  const setState = isPaused => {
+    paused = isPaused; fab.classList.toggle("paused", isPaused);
+    fab.querySelector(".np-state").textContent = isPaused ? "Paused" : "Playing";
+    fab.querySelector(".np-toggle").setAttribute("aria-label", isPaused ? "Play music" : "Pause music");
+    if (!isPaused && !dismissed) fab.hidden = false;
+  };
+  fab.querySelector(".np-toggle").addEventListener("click", () => ctrl && ctrl.togglePlay());
+  fab.querySelector(".np-close").addEventListener("click", () => { if (ctrl && !paused) ctrl.pause(); fab.hidden = true; dismissed = true; });
+  const fallback = () => { if (!ctrl) { const box = $("#spotify-embed"); if (box) box.outerHTML = plainIframe; } };
+  window.onSpotifyIframeApiReady = api => {
+    const el = $("#spotify-embed"); if (!el) return;
+    api.createController(el, { uri: `spotify:${sp[1]}:${sp[2]}`, width: "100%", height: 352 }, c => {
+      ctrl = c;
+      c.addListener("playback_update", e => { const d = e.data || {}; if (typeof d.isPaused === "boolean") { if (!d.isPaused) dismissed = false; setState(d.isPaused); } });
+    });
+  };
+  const tag = document.createElement("script"); tag.src = "https://open.spotify.com/embed/iframe-api/v1"; tag.async = true; tag.onerror = fallback;
+  document.body.append(tag);
+  setTimeout(fallback, 8000);
+} else $("#music").hidden = true;
 
 /* ---------- nav: hide tabs with no content, mark the section in view ---------- */
 document.querySelectorAll('.nav nav a[href^="#"]').forEach(a => { const t = document.querySelector(a.getAttribute("href")); if (t && t.hidden) a.hidden = true; });
