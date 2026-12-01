@@ -27,7 +27,7 @@ window.SITE = {
       "Explore my interactive data project, my verified data analytics credential and my résumé, plus *Ensemble*, my music app for producers, and my own music on Spotify.",
     email: "riemack@gmail.com",
     phone: "(+1) 781-775-8980",
-    location: "Brookline, MA, USA",
+    location: "Boston, MA, USA",
     linkedin: "https://www.linkedin.com/in/jryanmacdonald/",
     github: "https://github.com/rymacd-projects",
     resume: "",       // e.g. "files/Resume.pdf"
