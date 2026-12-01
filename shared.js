@@ -5,14 +5,16 @@ const SH = (() => {
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   const navType = (performance.getEntriesByType?.("navigation")[0] || {}).type;
   if (navType === "reload") {
-    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    if (location.hash && location.hash !== "#resume") history.replaceState(null, "", location.pathname + location.search);
     const top = () => scrollTo(0, 0);
     top(); addEventListener("DOMContentLoaded", top); addEventListener("load", () => setTimeout(top, 0));
   }
   /* header tabs and "Back to top" scroll on this page without changing the web address */
   document.addEventListener("click", e => {
     const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    const id = a.getAttribute("href").slice(1), t = id ? document.getElementById(id) : null;
+    const id = a.getAttribute("href").slice(1);
+    if (SH.onNav && SH.onNav(id, e)) return;
+    const t = id ? document.getElementById(id) : null;
     if (!t) return;
     e.preventDefault();
     t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -78,5 +80,5 @@ const SH = (() => {
   };
   if (document.body) startMarking(); else addEventListener("DOMContentLoaded", startMarking);
 
-  return { esc, contactHTML, tagList };
+  return { esc, contactHTML, tagList, onNav: null };
 })();

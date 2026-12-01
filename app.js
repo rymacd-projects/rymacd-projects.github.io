@@ -109,14 +109,15 @@ if (sp) {
 } else $("#music").hidden = true;
 
 /* ---------- nav: hide tabs with no content, mark the section in view ---------- */
-document.querySelectorAll('.nav nav a[href^="#"]').forEach(a => { const t = document.querySelector(a.getAttribute("href")); if (t && t.hidden) a.hidden = true; });
+document.querySelectorAll('.nav nav a[href^="#"]:not([href="#resume"])').forEach(a => { const t = document.querySelector(a.getAttribute("href")); if (t && t.hidden) a.hidden = true; });
 {
   const navLinks = [...document.querySelectorAll('.nav nav a[href^="#"]')];
   const mark = () => {
+    if (SH.resumeOpen && SH.resumeOpen()) return;
     const y = scrollY + 120; let cur = navLinks[0];
     for (const a of navLinks) { const t = document.querySelector(a.getAttribute("href")); if (t && !t.hidden && t.offsetTop <= y) cur = a; }
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = navLinks.filter(a => !a.hidden).pop();
-    navLinks.forEach(a => a.setAttribute("aria-current", a === cur && a.getAttribute("href") !== "#top"));
+    navLinks.forEach(a => a.setAttribute("aria-current", a === cur && a.getAttribute("href") !== "#top" && a.getAttribute("href") !== "#resume"));
   };
   addEventListener("scroll", mark, { passive: true }); mark();
 }
@@ -440,7 +441,56 @@ function heatStory(s, el) {
 
 /* open first tab of each project; honour #project links */
 projects.forEach(p => { if ((p.sections || []).filter(usable).length) openTab(p.id, 0); });
+/* ---------- Résumé view: opens in place so the music player keeps running ---------- */
+{
+  const view = $("#resume"), home = [...document.querySelectorAll("main > *")].filter(el => el !== view);
+  const resumeLink = document.querySelector('.nav a[href="#resume"]');
+  let loaded = false;
+  async function load() {
+    if (loaded) return; loaded = true;
+    try {
+      const html = await fetch("resume.html", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      doc.querySelectorAll("script").forEach(n => n.remove());
+      view.innerHTML = doc.querySelector("main").innerHTML;
+      const R = SITE.resume || {};
+      SH.tagList($("#tools-list", view), R.tools || []);
+      SH.tagList($("#core-list", view), R.core || []);
+      $("#rcontact", view).innerHTML = SH.contactHTML(P);
+      if (P.photo) $("#rphoto", view).src = P.photo;
+    } catch (e) { loaded = false; view.innerHTML = `<div class="band"><div class="wrap"><div class="msg">Couldn't load the résumé. <a href="${esc(SITE.resume?.pdf || "#")}">Open the PDF</a>.</div></div></div>`; }
+  }
+  const isOpen = () => !view.hidden;
+  async function open(push) {
+    await load();
+    home.forEach(el => { el.classList.add("offview"); el.setAttribute("inert", ""); el.setAttribute("aria-hidden", "true"); });
+    view.hidden = false; scrollTo(0, 0);
+    document.querySelectorAll(".nav nav a").forEach(l => l.setAttribute("aria-current", l === resumeLink));
+    if (push && location.hash !== "#resume") history.pushState(null, "", "#resume");
+  }
+  function close(push) {
+    if (!isOpen()) return;
+    view.hidden = true;
+    home.forEach(el => { el.classList.remove("offview"); el.removeAttribute("inert"); el.removeAttribute("aria-hidden"); });
+    if (push && location.hash === "#resume") history.pushState(null, "", location.pathname + location.search);
+    dispatchEvent(new Event("scroll"));
+  }
+  SH.resumeOpen = isOpen;
+  SH.onNav = (id, e) => {
+    if (id === "resume") { e.preventDefault(); open(true); return true; }
+    if (isOpen()) {
+      e.preventDefault(); close(true);
+      const go = () => { const t = id && document.getElementById(id); if (t && id !== "top") t.scrollIntoView({ block: "start" }); else scrollTo(0, 0); };
+      requestAnimationFrame(go); setTimeout(go, 250); setTimeout(go, 600);   // again once the charts above have redrawn
+      return true;
+    }
+    return false;
+  };
+  addEventListener("popstate", () => { if (location.hash === "#resume") open(false); else close(false); });
+  if (location.hash === "#resume") open(false);
+}
+
 /* re-land on #section links once charts above have loaded and changed the page height */
-const reland = () => { const t = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t && !t.closest(".proj .panel")) t.scrollIntoView({ behavior: "instant", block: "start" }); };
+const reland = () => { const t = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t && t.id !== "resume" && !t.closest(".proj .panel")) t.scrollIntoView({ behavior: "instant", block: "start" }); };
 if (location.hash.length > 1) { addEventListener("load", () => setTimeout(reland, 150)); Promise.resolve(DATA).finally(() => setTimeout(reland, 300)); }
 }

@@ -266,3 +266,29 @@ dialog#contactdlg::backdrop{background:rgba(2,4,10,.72);backdrop-filter:blur(3px
   .cell{grid-template-columns:minmax(0,1fr)}.cell .p{text-align:left;padding:0}
   table{font-size:13px}
 }
+
+/* ---------- Résumé view ---------- */
+.rhead{border-bottom:1px solid var(--line)}
+.rhead .wrap{align-items:center}
+.rhead h1{font-size:clamp(44px,7vw,80px)}
+.rbody{display:grid;gap:clamp(36px,5vw,56px)}
+.rsec>h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.job{padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.job+.job{margin-top:14px}
+.jhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;align-items:baseline}
+.jhead h3{font-size:26px}.jhead h3 span{color:var(--cyan)}
+.jhead .when{color:var(--mute);font-size:15px;white-space:nowrap}
+.job h4{margin:18px 0 6px;font-size:16px;color:var(--cyan)}
+.job ul{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;max-width:76em}
+.job li::marker{color:var(--ver)}
+.job h4+ul{margin-top:0}
+.tags{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.tags li{padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:14px;font-weight:500}
+.sub{font-size:18px;margin:0 0 12px}
+.edu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.edu div{padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.edu h3{font-size:24px}.edu .when{color:var(--mute);font-size:15px;margin:4px 0 8px}.edu p{margin:0}
+@media print{.nav,.foot,.btn{display:none}}
+.resumeview>.band:first-child{padding-top:clamp(24px,3.5vw,48px)}
+/* home sections step aside (but keep running, so music keeps playing) while the résumé is shown */
+.offview{position:fixed!important;left:-300vw!important;top:0!important;width:100vw!important;pointer-events:none!important}

@@ -15,31 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261130225304">
-<style>
-/* Résumé page: same palette and type as the home page (styles.css) */
-.rhead{border-bottom:1px solid var(--line)}
-.rhead .wrap{align-items:center}
-.rhead h1{font-size:clamp(44px,7vw,80px)}
-.rbody{display:grid;gap:clamp(36px,5vw,56px)}
-.rsec>h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
-.job{padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.job+.job{margin-top:14px}
-.jhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;align-items:baseline}
-.jhead h3{font-size:26px}.jhead h3 span{color:var(--cyan)}
-.jhead .when{color:var(--mute);font-size:15px;white-space:nowrap}
-.job h4{margin:18px 0 6px;font-size:16px;color:var(--cyan)}
-.job ul{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;max-width:76em}
-.job li::marker{color:var(--ver)}
-.job h4+ul{margin-top:0}
-.tags{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.tags li{padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:14px;font-weight:500}
-.sub{font-size:18px;margin:0 0 12px}
-.edu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
-.edu div{padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.edu h3{font-size:24px}.edu .when{color:var(--mute);font-size:15px;margin:4px 0 8px}.edu p{margin:0}
-@media print{.nav,.foot,.btn{display:none}}
-</style>
+<link rel="stylesheet" href="styles.css?v=20261130225848">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -57,16 +33,16 @@
   <section class="band rhead"><div class="wrap herotop">
     <div class="who"><h1>Ryan MacDonald</h1></div>
     <aside class="side" aria-label="Contact">
-      <img id="photo" src="files/ryan.jpg" alt="Photo of Ryan MacDonald">
-      <dl class="contact" id="contact"></dl>
+      <img id="rphoto" src="files/ryan.jpg" alt="Photo of Ryan MacDonald">
+      <dl class="contact" id="rcontact"></dl>
       <div class="links"><a class="btn" href="files/Ryan_MacDonald_Resume.pdf" download>Download PDF</a></div>
     </aside>
   </div></section>
 
   <div class="band"><div class="wrap rbody">
 
-    <section class="rsec" aria-labelledby="exp">
-      <h2 id="exp">Professional Experience</h2>
+    <section class="rsec" aria-labelledby="r-exp">
+      <h2 id="r-exp">Professional Experience</h2>
 
       <article class="job">
         <div class="jhead"><h3>Raya <span>| Senior Community Manager</span></h3><span class="when">Brookline, MA · 2019 – 2026</span></div>
@@ -114,18 +90,18 @@
       </article>
     </section>
 
-    <section class="rsec" aria-labelledby="tools">
-      <h2 id="tools">Tools &amp; Skills</h2>
+    <section class="rsec" aria-labelledby="r-tools">
+      <h2 id="r-tools">Tools &amp; Skills</h2>
       <ul class="tags" id="tools-list"></ul>
     </section>
 
-    <section class="rsec" aria-labelledby="core">
-      <h2 id="core">Core Competencies</h2>
+    <section class="rsec" aria-labelledby="r-core">
+      <h2 id="r-core">Core Competencies</h2>
       <ul class="tags" id="core-list"></ul>
     </section>
 
-    <section class="rsec" aria-labelledby="edu">
-      <h2 id="edu">Education</h2>
+    <section class="rsec" aria-labelledby="r-edu">
+      <h2 id="r-edu">Education</h2>
       <div class="edu">
         <div><h3>Syracuse University</h3><p class="when">Class of 2016</p><p>B.A. Psychology · English Minor · Music Industry Minor</p></div>
         <div><h3>General Assembly</h3><p class="when">Credential verified 2025</p><p>Certificate in Data Analytics</p></div>
@@ -136,191 +112,16 @@
 </main>
 
 <footer class="foot"><div class="wrap"><span>© <span id="yr">2026</span> Ryan MacDonald</span><a class="btn" href="files/Ryan_MacDonald_Resume.pdf" download>Download PDF</a><a href="#top" class="totop">Back to top ↑</a></div></footer>
-<script src="projects.js?v=20261130225304"></script>
-<script src="shared.js?v=20261130225304"></script>
+<script src="projects.js?v=20261130225848"></script>
+<script src="shared.js?v=20261130225848"></script>
 <script>{
-  // Hover descriptions for the résumé tags. Edit the "about" text to change what pops up.
-  const TOOLS = [
-    {
-      "name": "Zendesk",
-      "about": "Customer support platform for ticketing, help centers and support reporting."
-    },
-    {
-      "name": "Python",
-      "about": "Programming language for data analysis, automation and scripting."
-    },
-    {
-      "name": "SQL",
-      "about": "Querying, joining and aggregating data in relational databases."
-    },
-    {
-      "name": "Postgres",
-      "about": "PostgreSQL, a widely used open-source relational database."
-    },
-    {
-      "name": "MongoDB",
-      "about": "Document database that stores flexible, JSON-like records."
-    },
-    {
-      "name": "Excel",
-      "about": "Spreadsheets for analysis and reporting with formulas, pivot tables and charts."
-    },
-    {
-      "name": "Salesforce",
-      "about": "CRM platform for managing customers, sales pipelines and reports."
-    },
-    {
-      "name": "ChatGPT",
-      "about": "OpenAI's AI assistant for research, drafting and automating answers."
-    },
-    {
-      "name": "Claude",
-      "about": "Anthropic's AI assistant for writing, analysis and coding."
-    },
-    {
-      "name": "Gemini",
-      "about": "Google's AI assistant and model family."
-    },
-    {
-      "name": "Tableau",
-      "about": "Interactive dashboards and data stories."
-    },
-    {
-      "name": "PowerBI",
-      "about": "Microsoft's tool for interactive dashboards and business reports."
-    },
-    {
-      "name": "Twilio",
-      "about": "Platform for SMS, voice calls and phone verification inside apps."
-    },
-    {
-      "name": "Mixpanel",
-      "about": "Product analytics for tracking user events, funnels and retention."
-    },
-    {
-      "name": "Plaid",
-      "about": "Service that securely connects apps to users' bank accounts."
-    },
-    {
-      "name": "Stripe",
-      "about": "Online payments, subscriptions and refunds."
-    },
-    {
-      "name": "PayPal",
-      "about": "Online payments and refunds."
-    },
-    {
-      "name": "Jira",
-      "about": "Issue and project tracking for software teams."
-    },
-    {
-      "name": "Notion",
-      "about": "Workspace for documentation, knowledge bases and project boards."
-    },
-    {
-      "name": "Slack",
-      "about": "Team messaging and collaboration."
-    },
-    {
-      "name": "Kibana",
-      "about": "Search and dashboards for exploring log and event data."
-    },
-    {
-      "name": "Trello",
-      "about": "Kanban-style boards for organizing tasks."
-    },
-    {
-      "name": "GSuite",
-      "about": "Google Workspace: Gmail, Docs, Sheets, Drive and more."
-    },
-    {
-      "name": "iBoss",
-      "about": "Cloud security platform for web filtering and network protection."
-    },
-    {
-      "name": "AWS VPN",
-      "about": "Amazon Web Services VPN for secure access to company networks."
-    },
-    {
-      "name": "Okta",
-      "about": "Single sign-on and identity management for company apps."
-    },
-    {
-      "name": "1Password",
-      "about": "Password manager for securely sharing credentials across a team."
-    },
-    {
-      "name": "Xcode",
-      "about": "Apple's development environment for building Mac and iOS apps."
-    }
-  ];
-  const CORE = [
-    {
-      "name": "Support Operations",
-      "about": "Building and running the systems, tools and workflows behind a support team."
-    },
-    {
-      "name": "Customer Success",
-      "about": "Helping customers get real value from a product so they stay and grow."
-    },
-    {
-      "name": "Customer Relationship Management",
-      "about": "Managing customer data and relationships, often in a CRM."
-    },
-    {
-      "name": "Quality Assurance",
-      "about": "Checking that work, documentation and products meet a set standard."
-    },
-    {
-      "name": "On-Call Specialist",
-      "about": "Responding to urgent issues outside normal hours."
-    },
-    {
-      "name": "Process Design",
-      "about": "Mapping and improving how work gets done so it scales."
-    },
-    {
-      "name": "Reporting & Data Analysis",
-      "about": "Turning raw data into reports and insights for decisions."
-    },
-    {
-      "name": "Escalation & Incident Management",
-      "about": "Routing urgent issues to the right people and coordinating the fix."
-    },
-    {
-      "name": "Trust & Safety",
-      "about": "Protecting users and the platform from fraud, abuse and risk."
-    },
-    {
-      "name": "SLA Management",
-      "about": "Setting and meeting response-time targets for customers."
-    },
-    {
-      "name": "Cross-Functional Collaboration",
-      "about": "Working across Product, Engineering, QA and Legal toward shared goals."
-    },
-    {
-      "name": "Knowledge Base Management",
-      "about": "Writing and maintaining help articles and internal documentation."
-    },
-    {
-      "name": "Data Compliance",
-      "about": "Handling personal data in line with laws like GDPR and CCPA."
-    },
-    {
-      "name": "AI Implementation",
-      "about": "Bringing AI tools into everyday workflows and tuning them over time."
-    },
-    {
-      "name": "Team Leadership",
-      "about": "Hiring, onboarding, training and guiding a team."
-    }
-  ];
-  SH.tagList(document.getElementById("tools-list"), TOOLS);
-  SH.tagList(document.getElementById("core-list"), CORE);
-  const P = (window.SITE || {}).profile || {};
-  document.getElementById("contact").innerHTML = SH.contactHTML(P);
-  if (P.photo) document.getElementById("photo").src = P.photo;
+  // The résumé normally opens inside the home page (so music keeps playing); this file is its content.
+  if (!/[?&]standalone/.test(location.search)) location.replace("index.html#resume");
+  const S = window.SITE || {}, R = S.resume || {}, P = S.profile || {};
+  SH.tagList(document.getElementById("tools-list"), R.tools || []);
+  SH.tagList(document.getElementById("core-list"), R.core || []);
+  document.getElementById("rcontact").innerHTML = SH.contactHTML(P);
+  if (P.photo) document.getElementById("rphoto").src = P.photo;
   document.getElementById("yr").textContent = new Date().getFullYear();
 }</script>
 </body>
