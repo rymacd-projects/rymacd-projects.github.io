@@ -21,7 +21,7 @@ window.SITE = {
     name: "Ryan MacDonald",
     pageTitle: "Ryan MacDonald Portfolio", // the title on the browser tab
     photo: "files/ryan.jpg", // e.g. "files/ryan.jpg" (shown in a circle next to your name)
-    roles: ["Data Analyst", "Operations Leader", "App Builder"],
+    roles: ["Data & Operations Analyst", "App Builder", "Music Producer"],
     // Wrap a word in *asterisks* to show it in italics.
     intro:
       "Explore my interactive data project, my verified data analytics credential and my résumé, plus *Ensemble*, my music app for producers, and my own music on Spotify.",
