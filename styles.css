@@ -8,6 +8,15 @@
   --bg:#040508;--ink:#ffffff;--mute:#9a9ca3;--line:#122347;--soft:#08101f;--card:#070c18;
   --ver:#1f6bff;--ver-ink:#00d4ff;--cyan:#00d4ff;--on-ver:#000;--grad:linear-gradient(135deg,#00d4ff,#1f6bff);--focus:#00d4ff}
 *{box-sizing:border-box;min-width:0}
+/* scrollbars in the site's blue (page and inner scroll areas) */
+html{scrollbar-color:#1f6bff #05080f}
+*{scrollbar-color:#1f6bff transparent}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:#05080f}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#00d4ff,#1f6bff);border-radius:999px;border:3px solid #05080f}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#5ee6ff,#3d82ff)}
+::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(90deg,#00d4ff,#1f6bff)}
+::-webkit-scrollbar-corner{background:#05080f}
 html{scroll-padding-top:72px;scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
