@@ -130,7 +130,7 @@ const usable = s => s && (s.type !== "tableau" || s.url);
 $("#projectbands").innerHTML = projects.map((p, pi) => {
   const secs = (p.sections || []).filter(usable);
   return `<section class="band proj" id="${esc(p.id)}"><div class="wrap">
-  ${pi === 0 ? `<h2 class="sectitle">Data Projects</h2>` : ""}<div class="phead"><div>${p.kicker ? `<span class="kick">${esc(p.kicker)}</span>` : ""}<h2 class="ptitle">${esc(p.title)}</h2><p>${esc(p.summary || "")}</p></div>
+  ${pi === 0 ? `<h2 class="sectitle">Data Project</h2>` : ""}<div class="phead"><div>${p.kicker ? `<span class="kick">${esc(p.kicker)}</span>` : ""}<h2 class="ptitle">${esc(p.title)}</h2><p>${esc(p.summary || "")}</p></div>
   ${p.finding ? `<div class="finding">${esc(p.finding)}</div>` : ""}</div>
   ${(p.stats || []).length ? `<div class="stats">${p.stats.map(s => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}</div>` : ""}
   <div class="tabs" role="tablist">${secs.map((s, i) => `<button role="tab" id="t-${esc(p.id)}-${i}" aria-selected="${i === 0}" data-p="${esc(p.id)}" data-i="${i}">${esc(s.label || s.type)}</button>`).join("")}</div>
@@ -443,16 +443,18 @@ function heatStory(s, el) {
 
 /* open first tab of each project; honour #project links */
 projects.forEach(p => { if ((p.sections || []).filter(usable).length) openTab(p.id, 0); });
-/* ---------- Views: Home (intro, Certification, Music), Data Projects, Apps, Résumé ----------
+/* ---------- Views: Home, Data Project, Curriculum Vitae (résumé + certification), Apps, Music ----------
    Everything stays on one page, so the Spotify player keeps playing when you switch. */
 {
   const main = $("main"), resumeEl = $("#resume");
   const VIEWS = {
-    home: [$(".hero"), $("#certification"), $("#music")],
+    home: [$(".hero")],
     projects: [$(".banner"), $("#projects")],
+    cv: [$("#cv")],
     apps: [$("#apps")],
-    resume: [resumeEl],
+    music: [$("#music")],
   };
+  const ALIAS = { resume: "cv", certification: "cv" };   // older links still work
   const all = [...main.children];
   let current = "home", resumeLoaded = false;
   async function loadResume() {
@@ -475,12 +477,12 @@ projects.forEach(p => { if ((p.sections || []).filter(usable).length) openTab(p.
     navLinksAll.forEach(l => l.setAttribute("aria-current", l.getAttribute("href") === "#" + current));
   }
   async function show(name, push) {
+    name = ALIAS[name] || name;
     if (!VIEWS[name]) name = "home";
-    if (name === "resume") await loadResume();
+    if (name === "cv") await loadResume();
     const on = new Set(VIEWS[name]);
     all.forEach(el => {
       const vis = on.has(el);
-      if (el === resumeEl) { el.hidden = !vis; return; }
       el.classList.toggle("offview", !vis);
       if (vis) { el.removeAttribute("inert"); el.removeAttribute("aria-hidden"); } else { el.setAttribute("inert", ""); el.setAttribute("aria-hidden", "true"); }
     });
@@ -493,6 +495,7 @@ projects.forEach(p => { if ((p.sections || []).filter(usable).length) openTab(p.
   SH.resumeOpen = () => current !== "home";   // nav highlighting by scroll only applies on Home
   SH.onNav = (id, e) => {
     if (e.target.closest(".totop")) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); return true; }
+    id = ALIAS[id] || id;
     if (VIEWS[id] && id !== "home") { e.preventDefault(); show(id, true).then(() => scrollTo(0, 0)); return true; }
     if (current !== "home") {
       e.preventDefault(); show("home", true);
@@ -502,12 +505,17 @@ projects.forEach(p => { if ((p.sections || []).filter(usable).length) openTab(p.
     }
     return false;   // already on Home: normal smooth scroll to the section
   };
-  addEventListener("popstate", () => { const h = location.hash.slice(1); show(VIEWS[h] ? h : "home", false); });
-  const start = location.hash.slice(1);
-  show(VIEWS[start] ? start : "home", false);
+  const route = async () => {
+    const raw = location.hash.slice(1), name = ALIAS[raw] || raw;
+    if (name !== raw && VIEWS[name]) history.replaceState(null, "", "#" + name);
+    await show(name || "home", false);
+    if (raw === "certification") { const go = () => $("#certification").scrollIntoView({ block: "start" }); setTimeout(go, 300); setTimeout(go, 900); }
+  };
+  addEventListener("popstate", route);
+  route();
 }
 
 /* re-land on #section links once charts above have loaded and changed the page height */
-const reland = () => { const t = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t && !["resume", "projects", "apps"].includes(t.id) && !t.closest(".proj .panel")) t.scrollIntoView({ behavior: "instant", block: "start" }); };
+const reland = () => { const t = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t && !["resume", "projects", "apps", "cv", "music", "certification"].includes(t.id) && !t.closest(".proj .panel")) t.scrollIntoView({ behavior: "instant", block: "start" }); };
 if (location.hash.length > 1) { addEventListener("load", () => setTimeout(reland, 150)); Promise.resolve(DATA).finally(() => setTimeout(reland, 300)); }
 }

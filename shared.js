@@ -5,7 +5,7 @@ const SH = (() => {
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   const navType = (performance.getEntriesByType?.("navigation")[0] || {}).type;
   if (navType === "reload") {
-    if (location.hash && !["#resume", "#projects", "#apps"].includes(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+    if (location.hash && !["#resume", "#projects", "#apps", "#cv", "#music", "#certification"].includes(location.hash)) history.replaceState(null, "", location.pathname + location.search);
     const top = () => scrollTo(0, 0);
     top(); addEventListener("DOMContentLoaded", top); addEventListener("load", () => setTimeout(top, 0));
   }
