@@ -114,9 +114,11 @@ document.querySelectorAll('.nav nav a[href^="#"]:not([href="#resume"])').forEach
   const navLinks = [...document.querySelectorAll('.nav nav a[href^="#"]')];
   const mark = () => {
     if (SH.resumeOpen && SH.resumeOpen()) return;
-    const y = scrollY + 120; let cur = navLinks[0];
-    for (const a of navLinks) { const t = document.querySelector(a.getAttribute("href")); if (t && !t.hidden && t.offsetTop <= y) cur = a; }
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = navLinks.filter(a => !a.hidden).pop();
+    const y = scrollY + 120;
+    const live = navLinks.filter(a => { const t = document.querySelector(a.getAttribute("href")); return t && !a.hidden && !t.hidden && !t.classList.contains("offview"); });
+    let cur = live[0];
+    for (const a of live) { if (document.querySelector(a.getAttribute("href")).getBoundingClientRect().top + scrollY <= y) cur = a; }
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = live[live.length - 1];
     navLinks.forEach(a => a.setAttribute("aria-current", a === cur && a.getAttribute("href") !== "#top" && a.getAttribute("href") !== "#resume"));
   };
   addEventListener("scroll", mark, { passive: true }); mark();
@@ -441,56 +443,71 @@ function heatStory(s, el) {
 
 /* open first tab of each project; honour #project links */
 projects.forEach(p => { if ((p.sections || []).filter(usable).length) openTab(p.id, 0); });
-/* ---------- Résumé view: opens in place so the music player keeps running ---------- */
+/* ---------- Views: Home (intro, Certification, Music), Data Projects, Apps, Résumé ----------
+   Everything stays on one page, so the Spotify player keeps playing when you switch. */
 {
-  const view = $("#resume"), home = [...document.querySelectorAll("main > *")].filter(el => el !== view);
-  const resumeLink = document.querySelector('.nav a[href="#resume"]');
-  let loaded = false;
-  async function load() {
-    if (loaded) return; loaded = true;
+  const main = $("main"), resumeEl = $("#resume");
+  const VIEWS = {
+    home: [$(".hero"), $("#certification"), $("#music")],
+    projects: [$(".banner"), $("#projects")],
+    apps: [$("#apps")],
+    resume: [resumeEl],
+  };
+  const all = [...main.children];
+  let current = "home", resumeLoaded = false;
+  async function loadResume() {
+    if (resumeLoaded) return; resumeLoaded = true;
     try {
       const html = await fetch("resume.html", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
       const doc = new DOMParser().parseFromString(html, "text/html");
       doc.querySelectorAll("script").forEach(n => n.remove());
-      view.innerHTML = doc.querySelector("main").innerHTML;
+      resumeEl.innerHTML = doc.querySelector("main").innerHTML;
       const R = SITE.resume || {};
-      SH.tagList($("#tools-list", view), R.tools || []);
-      SH.tagList($("#core-list", view), R.core || []);
-      $("#rcontact", view).innerHTML = SH.contactHTML(P);
-      if (P.photo) $("#rphoto", view).src = P.photo;
-    } catch (e) { loaded = false; view.innerHTML = `<div class="band"><div class="wrap"><div class="msg">Couldn't load the résumé. <a href="${esc(SITE.resume?.pdf || "#")}">Open the PDF</a>.</div></div></div>`; }
+      SH.tagList($("#tools-list", resumeEl), R.tools || []);
+      SH.tagList($("#core-list", resumeEl), R.core || []);
+      $("#rcontact", resumeEl).innerHTML = SH.contactHTML(P);
+      if (P.photo) $("#rphoto", resumeEl).src = P.photo;
+    } catch (e) { resumeLoaded = false; resumeEl.innerHTML = `<div class="band"><div class="wrap"><div class="msg">Couldn't load the résumé. <a href="${esc(SITE.resume?.pdf || "#")}">Open the PDF</a>.</div></div></div>`; }
   }
-  const isOpen = () => !view.hidden;
-  async function open(push) {
-    await load();
-    home.forEach(el => { el.classList.add("offview"); el.setAttribute("inert", ""); el.setAttribute("aria-hidden", "true"); });
-    view.hidden = false; scrollTo(0, 0);
-    document.querySelectorAll(".nav nav a").forEach(l => l.setAttribute("aria-current", l === resumeLink));
-    if (push && location.hash !== "#resume") history.pushState(null, "", "#resume");
+  const navLinksAll = [...document.querySelectorAll(".nav nav a")];
+  function markNav() {
+    if (current === "home") { dispatchEvent(new Event("scroll")); return; }
+    navLinksAll.forEach(l => l.setAttribute("aria-current", l.getAttribute("href") === "#" + current));
   }
-  function close(push) {
-    if (!isOpen()) return;
-    view.hidden = true;
-    home.forEach(el => { el.classList.remove("offview"); el.removeAttribute("inert"); el.removeAttribute("aria-hidden"); });
-    if (push && location.hash === "#resume") history.pushState(null, "", location.pathname + location.search);
-    dispatchEvent(new Event("scroll"));
+  async function show(name, push) {
+    if (!VIEWS[name]) name = "home";
+    if (name === "resume") await loadResume();
+    const on = new Set(VIEWS[name]);
+    all.forEach(el => {
+      const vis = on.has(el);
+      if (el === resumeEl) { el.hidden = !vis; return; }
+      el.classList.toggle("offview", !vis);
+      if (vis) { el.removeAttribute("inert"); el.removeAttribute("aria-hidden"); } else { el.setAttribute("inert", ""); el.setAttribute("aria-hidden", "true"); }
+    });
+    current = name;
+    const want = name === "home" ? "" : "#" + name;
+    if (push && location.hash !== want) history.pushState(null, "", want || location.pathname + location.search);
+    markNav();
   }
-  SH.resumeOpen = isOpen;
+  SH.view = () => current;
+  SH.resumeOpen = () => current !== "home";   // nav highlighting by scroll only applies on Home
   SH.onNav = (id, e) => {
-    if (id === "resume") { e.preventDefault(); open(true); return true; }
-    if (isOpen()) {
-      e.preventDefault(); close(true);
+    if (e.target.closest(".totop")) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); return true; }
+    if (VIEWS[id] && id !== "home") { e.preventDefault(); show(id, true).then(() => scrollTo(0, 0)); return true; }
+    if (current !== "home") {
+      e.preventDefault(); show("home", true);
       const go = () => { const t = id && document.getElementById(id); if (t && id !== "top") t.scrollIntoView({ block: "start" }); else scrollTo(0, 0); };
-      requestAnimationFrame(go); setTimeout(go, 250); setTimeout(go, 600);   // again once the charts above have redrawn
+      requestAnimationFrame(go); setTimeout(go, 250); setTimeout(go, 600);   // again once the layout settles
       return true;
     }
-    return false;
+    return false;   // already on Home: normal smooth scroll to the section
   };
-  addEventListener("popstate", () => { if (location.hash === "#resume") open(false); else close(false); });
-  if (location.hash === "#resume") open(false);
+  addEventListener("popstate", () => { const h = location.hash.slice(1); show(VIEWS[h] ? h : "home", false); });
+  const start = location.hash.slice(1);
+  show(VIEWS[start] ? start : "home", false);
 }
 
 /* re-land on #section links once charts above have loaded and changed the page height */
-const reland = () => { const t = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t && t.id !== "resume" && !t.closest(".proj .panel")) t.scrollIntoView({ behavior: "instant", block: "start" }); };
+const reland = () => { const t = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t && !["resume", "projects", "apps"].includes(t.id) && !t.closest(".proj .panel")) t.scrollIntoView({ behavior: "instant", block: "start" }); };
 if (location.hash.length > 1) { addEventListener("load", () => setTimeout(reland, 150)); Promise.resolve(DATA).finally(() => setTimeout(reland, 300)); }
 }
