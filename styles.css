@@ -69,7 +69,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}
 .skillhead{font-size:26px;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
 .skills{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
 .skills li{display:flex;align-items:center;min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:14px;font-weight:500;line-height:1.25;cursor:default;outline:none;transition:border-color .15s,background .15s,box-shadow .15s,color .15s}
-.tags li{cursor:default;outline:none;transition:border-color .15s,background .15s,box-shadow .15s,color .15s}
+.tags li{max-width:100%;cursor:default;outline:none;transition:border-color .15s,background .15s,box-shadow .15s,color .15s}
 .skills li.on,.skills li:focus-visible,.tags li.on,.tags li:focus-visible{border-color:var(--cyan);background:linear-gradient(135deg,rgba(0,212,255,.18),rgba(31,107,255,.22));color:#fff;box-shadow:0 0 0 1px var(--cyan),0 0 18px rgba(0,212,255,.45),0 0 36px rgba(31,107,255,.3)}
 .skilltip{position:fixed;z-index:50;pointer-events:none;padding:10px 12px;border-radius:10px;background:#07122a;border:1px solid var(--cyan);color:#fff;font-size:14px;line-height:1.4;box-shadow:0 0 22px rgba(0,212,255,.35);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
 .skilltip.show{opacity:1;transform:none}
